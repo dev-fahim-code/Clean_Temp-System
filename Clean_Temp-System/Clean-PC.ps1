@@ -7,6 +7,7 @@
     https://github.com/dev-fahim-code
 .NOTES
     Must be run on Windows. Requires Administrator rights (auto-elevates).
+    Auto-exits after cleanup (no keypress required).
 #>
 
 # ---------------------------------------------------------------------------
@@ -19,8 +20,8 @@ if ([string]::IsNullOrEmpty($scriptPath)) { $scriptPath = $PSCommandPath }
 $currentPrincipal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-NOT $currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     # Use an argument array to correctly handle spaces in paths
-    $args = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$scriptPath)
-    Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $args
+    $elevArgs = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$scriptPath)
+    Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $elevArgs
     Exit
 }
 
@@ -140,13 +141,15 @@ if (Test-Path $cleanmgrPath) {
 }
 
 # ---------------------------------------------------------------------------
-# Done
+# Done - auto-exit (no keypress needed)
 # ---------------------------------------------------------------------------
 Write-Host ""
 Show-CenteredText "============================================"
-Show-CenteredText "   Cleanup Complete! Your PC is now clean." 
+Show-CenteredText "   Cleanup Complete! Your PC is now clean."
 Show-CenteredText "        Dev-Fahim-Code"
 Show-CenteredText " github.com/dev-fahim-code"
 Show-CenteredText "============================================"
 Write-Host ""
-Read-Host "Press Enter to exit"
+Write-Host "Closing in 3 seconds..." -ForegroundColor DarkGray
+Start-Sleep -Seconds 3
+Exit
